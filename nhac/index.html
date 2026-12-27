@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Nhạc theo yêu cầu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nhạc"><meta name="theme-color" content="#0c4a4e"><meta name="robots" content="noindex"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{})</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c4a4e;--deep:#07343a;--ink:#fff6e3;--soft:#b9d6d0;--hot:#ff6f4e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1000px;margin:auto;padding:0 16px}h1,h2{font-family:Lobster,serif;font-weight:400;line-height:1.1;margin:0}h1{font-size:34px;padding:18px 0 12px}h2{font-size:26px}
+button,input{font:inherit;color:inherit}button{min-height:44px;border:0;border-radius:10px;background:#ffffff1c;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+form{display:flex;gap:8px}#ask{flex:1;min-height:52px;font-size:17px;border:0;border-radius:12px;background:var(--ink);color:#07343a;padding:0 14px}#ask::placeholder{color:#52706f}
+.hot,.on{background:var(--hot)!important;color:#23100a!important;font-weight:600}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.scroll button{flex:none}
+#web{padding:4px 0 12px}#web p{margin:6px 0}.lk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.lk a{background:var(--ink);color:#07343a;border-radius:10px;min-height:48px;display:grid;place-items:center;text-decoration:none;font-weight:600}
+.pl{display:grid;gap:20px;padding:8px 0 24px;align-items:center}
+.deck{position:relative;width:min(290px,76vw);aspect-ratio:1;margin:auto}
+.disc{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#17181b 0 3px,#24262b 3px 5px);animation:s 5s linear infinite paused;display:grid;place-items:center}.play .disc{animation-play-state:running}
+.disc span{width:38%;aspect-ratio:1;border-radius:50%;background:var(--hot);display:grid;place-items:center;font:30px Lobster,serif;color:#23100a}.disc span:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--bg)}
+.arm{position:absolute;right:-14px;top:-4px;width:38%;height:72%;transform-origin:82% 10%;transform:rotate(-16deg);transition:transform .6s}.play .arm{transform:none}
+@keyframes s{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.disc{animation:none}.arm{transition:none}}
+.now{text-align:center}.now b{display:block;font-size:22px;line-height:1.3;overflow-wrap:anywhere}.now span{color:var(--soft)}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot)}.tm{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:-8px}
+.ct{display:flex;justify-content:center;gap:10px;align-items:center;margin:8px 0 14px}.ct button{width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center}.ct #pp{width:76px;height:76px}.ct svg{width:26px;fill:currentColor}
+.op{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.yf iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#000}
+.lib{background:var(--deep);padding:22px 0 80px}.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.up{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;padding:0 16px;cursor:pointer;position:relative}.up input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.sg{display:grid;grid-template-columns:1fr 44px 44px;align-items:center;border-bottom:1px solid #ffffff22}.sg button{background:none;padding:8px 0;text-align:left}.sg .x{text-align:center;font-size:20px}.sg.cur strong{color:#ff9b82}.sg strong{display:block;font-weight:600;overflow-wrap:anywhere}.sg span{font-size:14px;color:var(--soft)}
+.sm{font-size:14px;color:var(--soft)}@media(min-width:800px){.pl{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<div class="w"><h1>Bạn muốn nghe gì?</h1><form id="fm"><input id="ask" enterkeyhint="go" autocomplete="off" aria-label="Yêu cầu bài hát" placeholder="Phát quan họ, tắt sau 30 phút…"><button class="hot">Phát</button></form>
+<div class="scroll" id="chips"></div><div id="web" role="status" hidden><p id="wm"></p><div class="lk" id="lk"></div></div>
+<div id="yt" hidden><div class="yf" id="yf"></div><div class="op" style="margin:10px 0"><button id="ys" class="hot">Lưu vào danh sách</button><button id="yx">Đóng video</button></div></div><div class="pl" id="pl"><div class="deck" aria-hidden="true"><div class="disc"><span id="lab"></span></div><svg class="arm" viewBox="0 0 100 190"><circle cx="82" cy="19" r="15" fill="#d8dfdc"/><path d="M82 19V118L46 166" fill="none" stroke="#fff6e3" stroke-width="6" stroke-linejoin="round"/><path d="M52 154L36 178L50 184L62 164Z" fill="#ff6f4e"/></svg></div>
+<div><div class="now"><b id="nt">Sẵn sàng phát</b><span id="na">Bấm nút phát, hoặc gõ yêu cầu ở trên</span></div>
+<input id="sk" type="range" min="0" max="1000" value="0" aria-label="Vị trí bài hát"><div class="tm"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+<div class="ct"><button id="pv" aria-label="Bài trước"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button id="pp" class="hot" aria-label="Phát"><svg viewBox="0 0 24 24"><path id="pi" d="M7 4l14 8-14 8z"/></svg></button><button id="nx" aria-label="Bài sau"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4l11 8-11 8z"/></svg></button></div>
+<div class="op"><button id="sh" aria-pressed="false">Trộn bài</button><button id="rp">Lặp: tắt</button><button id="sl">Hẹn giờ tắt</button></div></div></div></div>
+<div class="lib"><div class="w"><div class="lh"><h2>Nghe ngay</h2><div class="op"><button id="fa" class="on">Tất cả</button><button id="ff">Yêu thích</button></div></div><div id="blist"></div><p class="sm">Nhạc không lời, dựng bằng máy tính, phát thẳng trong ứng dụng và cần có mạng. Ngôi sao nhỏ, Prelude và Canon là nhạc cổ hết bản quyền, các bài còn lại soạn mới.</p><div class="lh" style="margin-top:26px"><h2>YouTube đã lưu</h2></div><div id="ylist"></div><p class="sm">Muốn nghe ca sĩ hát: tìm bài trên YouTube, bấm Chia sẻ, Sao chép liên kết, rồi dán vào ô yêu cầu ở trên. Video phát ngay tại đây, có thể có quảng cáo.</p><div class="lh" style="margin-top:26px"><h2>Nhạc của tôi</h2><label class="up hot">Thêm nhạc<input id="file" type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac"></label></div><p id="msg" class="sm" role="status"></p><div id="list"></div><p class="sm">Chọn tệp MP3, M4A, WAV từ ứng dụng Tệp. Bài hát chỉ nằm trên máy này và không tải lên mạng. iPhone có thể tự dọn bộ nhớ trình duyệt, vì vậy hãy giữ tệp gốc.</p></div></div>
+</main><audio id="au" preload="metadata"></audio>
+<script>{
+const $=i=>document.getElementById(i),au=$("au"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),no=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]+/g," ").trim();
+const C=["Quan họ Bắc Ninh","Bolero","Nhạc cách mạng","Nhạc trẻ","Không lời tập trung","Nhạc thiếu nhi","Nhạc sôi động tập thể thao"];
+// Nhạc có sẵn: tệp trong thư mục bai/, tag không dấu để khớp yêu cầu
+const B=[["chieu-que","Chiều quê Kinh Bắc","Sáo và đàn dây, điệu ngũ cung","quan ho|bac ninh|dan ca|que huong|dan toc|sao|dan tranh"],["song-duong","Thuyền trên sông","Sáo chậm, thư giãn","quan ho|bac ninh|dan ca|que huong|thu gian|ngu|ngu ngon|thien|nhe nhang|dan toc"],["dem-bolero","Đêm bolero","Ghi-ta, nhịp bolero","bolero|tru tinh|nhac vang|ghi ta|guitar|buon"],["hanh-khuc","Bước chân hành khúc","Kèn và trống, nhịp đi","cach mang|nhac do|hanh khuc|truyen thong|hao hung"],["tap-trung","Bàn làm việc yên tĩnh","Piano điện, nhịp chậm","khong loi|tap trung|lam viec|lofi|lo fi|hoc bai|ca phe|cafe"],["soi-dong","Nhịp 126","Điện tử, để tập luyện","soi dong|tap the thao|the thao|nhac tre|bong ban|chay bo|remix|edm|vui"],["ngoi-sao-nho","Ngôi sao nhỏ","Hộp nhạc, dân ca Pháp","thieu nhi|tre em|em be|cho con|cho be|ru|ngu"],["bach-prelude","Prelude Đô trưởng, BWV 846","J. S. Bach, piano","khong loi|tap trung|piano|co dien|bach|thu gian|nhe nhang|hoc bai"],["canon-re","Canon Rê trưởng, rút gọn","Pachelbel, đàn dây và hạc","khong loi|co dien|pachelbel|canon|dam cuoi|dan day|nhe nhang"]].map(([k,name,artist,tags])=>({id:"b-"+k,name,artist,tags:tags.split("|"),src:"bai/"+k+".mp3",own:true}));
+let db=null,S=[],cur=null,q=[],shuf=false,rep=0,fav=false,url=null,slT=null,slEnd=0,drag=false,hist=[],bf=[],tried="";
+try{bf=JSON.parse(localStorage.getItem("nhac-tim")||"[]")}catch(e){}B.forEach(b=>b.fav=bf.includes(b.id));
+const all=()=>[...B,...S];
+try{hist=JSON.parse(localStorage.getItem("nhac-yc")||"[]")}catch(e){}
+const say=m=>$("msg").textContent=m,fm=s=>isFinite(s)?Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"):"0:00";
+const tx=(m,f)=>new Promise((r,j)=>{if(!db)return j(new Error("db"));const t=db.transaction("s",m),q=f(t.objectStore("s"));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>j(t.error)});
+function chips(){$("chips").innerHTML=[...new Set([...hist,...C])].slice(0,12).map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join("")}
+const vis=()=>all().filter(s=>!fav||s.fav);
+const row=s=>`<div class="sg ${s.id==cur?"cur":""}" data-id="${esc(s.id)}"><button data-a="p"><strong>${esc(s.name)}</strong><span>${esc(s.artist||"Tệp trong máy")}</span></button><button class="x" data-a="f" aria-pressed="${!!s.fav}" aria-label="Yêu thích ${esc(s.name)}">${s.fav?"♥":"♡"}</button>${s.own?"<span></span>":`<button class="x" data-a="d" aria-label="Xoá ${esc(s.name)}">×</button>`}</div>`;
+function list(){$("fa").classList.toggle("on",!fav);$("ff").classList.toggle("on",fav);const f=a=>a.filter(s=>!fav||s.fav).map(row).join("");$("blist").innerHTML=f(B)||"<p>Chưa có bài yêu thích ở đây.</p>";$("list").innerHTML=f(S)||`<p>${fav?"Chưa có bài yêu thích ở đây.":"Chưa có bài nào. Bấm Thêm nhạc để chọn tệp."}</p>`}
+function order(a){a=a.map(s=>s.id);if(shuf)for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function play(id){const s=all().find(x=>x.id==id);if(!s)return;cur=id;if(url)URL.revokeObjectURL(url);url=s.own?null:URL.createObjectURL(s.blob);au.src=s.own?s.src:url;au.play().catch(e=>{if(e.name=="NotAllowedError")say("Bấm nút phát để bắt đầu.");else if(e.name!="AbortError")say("Không phát được tệp này: "+s.name)});
+$("nt").textContent=s.name;$("na").textContent=s.artist||"Nhạc trong máy";tried="";$("lab").textContent=s.name[0]||"";try{navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:s.artist||""})}catch(e){}list()}
+function step(n,auto){if(!q.length)q=order(vis());if(!q.length)return;let i=q.indexOf(cur)+n;if(auto&&rep==2){au.currentTime=0;au.play();return}if(i>=q.length){if(auto&&!rep)return;i=0}if(i<0)i=q.length-1;play(q[i])}
+function start(a,more){if(!a.length)return;q=order(a);if(more)q=[...new Set([...q,...order(B)])];play(q[0])}
+function toggle(){if(!cur)return start(vis().length?vis():all());au.paused?au.play().catch(()=>{}):au.pause()}
+function sleep(m){clearTimeout(slT);slEnd=m?Date.now()+m*60000:0;if(m)slT=setTimeout(()=>{au.pause();yclose();sleep(0)},m*60000);$("sl").textContent=m?"Tắt sau "+m+" phút":"Hẹn giờ tắt";$("sl").classList.toggle("on",!!m)}
+function setSh(v){shuf=v;$("sh").classList.toggle("on",v);$("sh").setAttribute("aria-pressed",v);if(q.length){const a=order(all().filter(s=>q.includes(s.id))).filter(i=>i!=cur);q=cur?[cur,...a]:a}}
+function web(m,t){$("web").hidden=!m;$("wm").textContent=m||"";const e=encodeURIComponent(t||"");$("lk").innerHTML=t?[["YouTube","https://www.youtube.com/results?search_query="],["Zing MP3","https://zingmp3.vn/tim-kiem/tat-ca?q="],["Spotify","https://open.spotify.com/search/"],["Apple Music","https://music.apple.com/vn/search?term="]].map(([n,u])=>`<a href="${u+e}" target="_blank" rel="noopener">${n}</a>`).join(""):""}
+let yl=[],yc=null;try{yl=JSON.parse(localStorage.getItem("nhac-yt")||"[]")}catch(e){}
+const ysave=()=>{try{localStorage.setItem("nhac-yt",JSON.stringify(yl))}catch(e){}ydraw()};
+function ydraw(){$("ylist").innerHTML=yl.map(y=>`<div class="sg" data-y="${esc(y.id)}"><button data-a="p"><strong>${esc(y.name)}</strong><span>YouTube</span></button><span></span><button class="x" data-a="d" aria-label="Xoá ${esc(y.name)}">×</button></div>`).join("")||"<p>Chưa lưu video nào.</p>"}
+const yid=s=>{const m=s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m&&m[1]};
+function yplay(id){au.pause();yc=id;const f=document.createElement("iframe");f.src="https://www.youtube.com/embed/"+id+"?playsinline=1&autoplay=1&rel=0";f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.referrerPolicy="strict-origin-when-cross-origin";f.title="Video YouTube";$("yf").replaceChildren(f);$("yt").hidden=false;$("ys").hidden=yl.some(y=>y.id==id);web("");$("yt").scrollIntoView({block:"center"})}
+const yclose=()=>{$("yf").replaceChildren();$("yt").hidden=true;yc=null};
+function ask(raw){const y=yid(raw);if(y){$("ask").value="";return yplay(y)}
+{const k0=no(raw).replace(/^(phat|mo|nghe) (bai )?/,""),f=k0.length>2&&yl.find(v=>(" "+no(v.name)+" ").includes(" "+k0+" "));if(f)return yplay(f.id)}const n=no(raw);if(!n)return;let m;
+if(m=n.match(/(?:tat|dung|hen gio).*?(\d+)\s*(phut|tieng|gio)/)){const k=Math.min(600,+m[1]*(m[2]=="phut"?1:60));sleep(k);return web("Nhạc sẽ tắt sau "+k+" phút.")}
+if(/^(tam dung|dung|dung nhac|tat|tat nhac)$/.test(n)){au.pause();yclose();return web("Đã tạm dừng.")}if(/^(phat tiep|tiep tuc|phat|phat nhac)$/.test(n)){if(au.paused)toggle();return web("")}
+if(/^(bai (sau|tiep|tiep theo|ke tiep)|chuyen bai)$/.test(n)){step(1);return web("")}if(/^(bai truoc|quay lai)$/.test(n)){step(-1);return web("")}
+if(/^(tron bai|phat ngau nhien|ngau nhien)$/.test(n)){setSh(true);start(all());return web("Đang phát trộn bài.")}if(/yeu thich/.test(n)){const a=all().filter(s=>s.fav);start(a);return web(a.length?"Đang phát bài yêu thích.":"Chưa có bài yêu thích.")}
+const W=raw.trim().split(/\s+/);while(W.length>1&&/^(phat|mo|bat|nghe|cho|toi|minh|muon|hay|bai|hat|giup)$/.test(no(W[0])))W.shift();const t=W.join(" "),k=no(t).split(" ").filter(x=>x!="nhac");
+hist=[t,...hist.filter(h=>no(h)!=no(t))].slice(0,5);try{localStorage.setItem("nhac-yc",JSON.stringify(hist))}catch(e){}chips();
+const own=k.length?S.filter(s=>{const h=" "+no(s.name+" "+(s.artist||""))+" ";return k.every(x=>h.includes(" "+x))}):[],rq=" "+no(t)+" ",kw=k.join(" ");
+const nm=B.filter(b=>kw.length>2&&(" "+no(b.name)+" ").includes(" "+kw+" ")),b=nm.length?nm:B.filter(b=>b.tags.some(g=>rq.includes(" "+g+" "))),a=[...own,...b];
+if(!k.length){start(all());return web("Đang phát toàn bộ nhạc.")}
+if(a.length){start(a,true);web(`Đang phát “${all().find(x=>x.id==cur).name}”. Muốn nghe ca sĩ hát “${t}”, mở ở:`,t)}
+else{start(B);web(`Chưa có “${t}” trong ứng dụng, đang phát nhạc không lời. Muốn nghe đúng bài này, mở ở:`,t)}}
+$("fm").onsubmit=e=>{e.preventDefault();ask($("ask").value);$("ask").blur()};$("chips").onclick=e=>{const t=e.target.dataset.q;if(t){$("ask").value=t;ask(t)}};
+$("pp").onclick=toggle;$("nx").onclick=()=>step(1);$("pv").onclick=()=>{if(au.currentTime>4)au.currentTime=0;else step(-1)};$("sh").onclick=()=>setSh(!shuf);
+$("rp").onclick=()=>{rep=(rep+1)%3;$("rp").textContent=["Lặp: tắt","Lặp: tất cả","Lặp: một bài"][rep];$("rp").classList.toggle("on",!!rep)};
+$("sl").onclick=()=>{const c=slEnd?Math.round((slEnd-Date.now())/60000):0;sleep(c<=0?15:c<=15?30:c<=30?60:0)};
+$("fa").onclick=()=>{fav=false;list()};$("ff").onclick=()=>{fav=true;list()};
+$("blist").onclick=$("list").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".sg").dataset.id,s=all().find(x=>x.id==id),a=b.dataset.a;if(a=="p"){q=order(vis());if(shuf)q=[id,...q.filter(x=>x!=id)];return play(id)}
+if(a=="f"){s.fav=!s.fav;list();if(s.own){try{localStorage.setItem("nhac-tim",JSON.stringify(B.filter(x=>x.fav).map(x=>x.id)))}catch(x){}return}tx("readwrite",o=>o.put(s)).catch(()=>{})}
+if(a=="d"){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Xoá?";b.style.fontSize="13px";setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="×";b.style.fontSize=""}},3000);return}S=S.filter(x=>x!=s);q=q.filter(x=>x!=id);if(cur==id){au.pause();au.removeAttribute("src");au.load();cur=null;$("nt").textContent="Chọn bài tiếp theo";$("na").textContent="";$("lab").textContent=""}list();tx("readwrite",o=>o.delete(id)).catch(()=>{})}};
+$("file").onchange=async e=>{const F=[...e.target.files];e.target.value="";let n=0,bad=0;for(const f of F){if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|flac)$/i.test(f.name))continue;const b=f.name.replace(/\.[^.]+$/,"").replace(/_/g," ").trim(),p=b.split(" - "),s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:p.length>1?p.slice(1).join(" - "):b,artist:p.length>1?p[0]:"",blob:f,fav:false,at:Date.now()+n};S.push(s);n++;say(`Đang thêm ${n}/${F.length}…`);try{await tx("readwrite",o=>o.put(s))}catch(x){bad++}}
+list();say(n?`Đã thêm ${n} bài.`+(bad?` ${bad} bài không lưu được, chỉ nghe được trong lần mở này.`:""):"Không có tệp nhạc nào trong lựa chọn.");try{navigator.storage.persist()}catch(x){}};
+au.addEventListener("play",()=>{if(yc)yclose()});au.onplay=au.onpause=()=>{const p=!au.paused;$("pl").classList.toggle("play",p);$("pi").setAttribute("d",p?"M6 4h4v16H6zM14 4h4v16h-4z":"M7 4l14 8-14 8z");$("pp").setAttribute("aria-label",p?"Tạm dừng":"Phát")};
+au.onended=()=>step(1,true);au.onerror=async()=>{const s=all().find(x=>x.id==cur);if(!s)return;if(s.own&&tried!=s.id){tried=s.id;$("na").textContent="Đang tải bài…";try{const r=await fetch(s.src);if(!r.ok)throw 0;const b=await r.blob();if(cur!=s.id)return;url=URL.createObjectURL(new Blob([b],{type:"audio/mpeg"}));au.src=url;$("na").textContent=s.artist;au.play().catch(()=>$("na").textContent="Đã tải xong, bấm nút phát.");return}catch(e){if(cur==s.id)$("na").textContent="Chưa tải được bài này. Kiểm tra mạng rồi thử lại.";return}}
+$("na").textContent="Không phát được tệp này. Thử tệp MP3 hoặc M4A khác."};
+au.ontimeupdate=()=>{$("t1").textContent=fm(au.currentTime);$("t2").textContent=fm(au.duration);if(!drag&&au.duration)$("sk").value=au.currentTime/au.duration*1000;if(slEnd&&Date.now()>slEnd){au.pause();sleep(0)}};
+$("sk").oninput=()=>drag=true;$("sk").onchange=()=>{if(au.duration)au.currentTime=$("sk").value/1000*au.duration;drag=false};
+try{const m=navigator.mediaSession;m.setActionHandler("play",()=>au.play());m.setActionHandler("pause",()=>au.pause());m.setActionHandler("nexttrack",()=>step(1));m.setActionHandler("previoustrack",()=>step(-1))}catch(e){}
+$("yx").onclick=yclose;$("ys").onclick=()=>{const n=$("ask").value.trim();if(!n){$("ask").placeholder="Gõ tên bài rồi bấm Lưu lần nữa";$("ask").focus();return}yl.unshift({id:yc,name:n.slice(0,80)});$("ask").value="";$("ask").placeholder="Phát quan họ, tắt sau 30 phút…";$("ys").hidden=true;ysave()};
+$("ylist").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest("[data-y]").dataset.y;if(b.dataset.a=="p")return yplay(id);if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Xoá?";b.style.fontSize="13px";setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent="×";b.style.fontSize=""}},3000);return}yl=yl.filter(y=>y.id!=id);ysave()};
+ydraw();chips();list();
+try{const r=indexedDB.open("nhac",1);r.onupgradeneeded=()=>r.result.createObjectStore("s",{keyPath:"id"});r.onsuccess=()=>{db=r.result;tx("readonly",o=>o.getAll()).then(a=>{S=[...a.sort((x,y)=>x.at-y.at),...S];list()}).catch(()=>{})};r.onerror=()=>say("Trình duyệt không cho lưu nhạc. Bài thêm vào chỉ nghe được trong lần mở này.")}catch(e){say("Trình duyệt không cho lưu nhạc. Bài thêm vào chỉ nghe được trong lần mở này.")}
+}</script></body></html>

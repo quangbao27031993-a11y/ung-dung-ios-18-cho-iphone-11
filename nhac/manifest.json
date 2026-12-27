@@ -1,0 +1,1 @@
+{"name": "Nhạc", "short_name": "Nhạc", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0c4a4e", "theme_color": "#0c4a4e", "icons": [{"src": "icon.png", "sizes": "180x180", "type": "image/png"}]}

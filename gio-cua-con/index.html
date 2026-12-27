@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Giờ xem của con</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Giờ của con"><meta name="theme-color" content="#5cc3ea"><meta name="robots" content="noindex"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("../sw.js").catch(()=>{})</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2b4f;--bg:#fff3cf;--sea:#1d7f8c;--sun:#ff8a2b;--card:#fffaf0;--red:#c22f1d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.clock,.big{font-family:"Baloo 2",Nunito,sans-serif;font-weight:700;line-height:1.1;margin:0}
+.w{max-width:760px;margin:auto;padding:0 16px}
+#sky{position:relative;overflow:hidden;height:min(56vh,430px);min-height:360px;background:linear-gradient(#5cc3ea,#ffe9a8 78%)}
+#dusk{position:absolute;inset:0;background:linear-gradient(#3b3f86,#f0785a 76%);opacity:0}
+#sun{position:absolute;left:50%;width:128px;height:128px;margin-left:-64px;top:12%;border-radius:50%;background:var(--sun);box-shadow:0 0 0 16px #ffb25266}
+#sky svg{position:absolute;left:0;bottom:0;width:100%;height:36%}
+.top{position:absolute;inset:14px 0 auto;z-index:2}.top .w{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:32px}
+.read{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;z-index:2}.clock{font-size:68px;line-height:.95;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{min-height:48px;border:0;border-radius:999px;padding:0 18px;background:var(--card);font-weight:700;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button:disabled{opacity:.45}
+.go{background:var(--ink);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.row.f button{flex:1 1 90px}
+.act{background:var(--sun);padding:16px 0}
+input,select{min-height:48px;border:2px solid #1d2b4f40;border-radius:14px;background:var(--card);padding:8px 12px;width:100%;font-size:16px}
+#kid{width:auto;max-width:180px}
+section{padding:26px 0 0}h2{font-size:26px;margin-bottom:10px}
+.ch{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:190px;align-items:end;text-align:center;font-size:14px}.ch div{height:100%;display:flex;flex-direction:column;justify-content:end}.ch i{display:block;background:var(--sea);border-radius:8px 8px 0 0;min-height:3px}.ch .o{background:var(--red)}.ch b{font-size:14px}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #1d2b4f2b;padding:4px 0}.lg button{background:none;text-decoration:underline;padding:0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}label{font-size:15px;display:block}
+details{border-bottom:1px solid #1d2b4f40;padding:4px 0}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}li{margin:6px 0}
+#end{position:fixed;inset:0;z-index:20;background:#3b3f86;color:#fff;display:grid;place-content:center;text-align:center;padding:24px;gap:16px}#end .big{font-size:48px}#end button{color:var(--ink)}
+#msg{padding:10px 0 0;margin:0}.sm{font-size:15px}
+</style></head><body>
+<div id="sky"><div id="dusk"></div><div id="sun"></div>
+<svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46Q70 6 150 40T290 30T400 44V140H0Z" fill="#2b9a9f"/><path d="M0 66Q110 34 210 62T400 58V140H0Z" fill="#1d7f8c"/><path d="M0 90Q90 70 200 88T400 82V140H0Z" fill="#14606e"/></svg>
+<div class="top"><div class="w"><h1>Giờ của con</h1><select id="kid" aria-label="Chọn con"></select></div></div>
+<div class="read"><div class="clock" id="clock" role="timer">--:--</div><div id="cap">Đang tải…</div></div></div>
+<div class="act"><div class="w"><div id="idle" class="row f"></div><div id="run" class="row f" hidden><button class="go" id="pause">Tạm dừng</button><button id="more">Thêm 5 phút</button><button id="stop">Kết thúc</button></div></div></div>
+<main class="w"><p id="msg" class="sm" role="status"></p>
+<section><h2>Thưởng phút hôm nay</h2><div class="row" id="bon"></div></section>
+<section><h2>Bảy ngày qua</h2><p class="sm" id="avg" style="margin:0"></p><div class="ch" id="ch"></div></section>
+<section><h2>Hôm nay</h2><div id="log"></div></section>
+<section><h2>Thoả thuận</h2><div class="g"><label>Tên gọi ở nhà<input id="k-name" maxlength="20" autocomplete="off"></label><label>Phút mỗi ngày, thứ 2 đến thứ 6<input id="k-wk" type="number" inputmode="numeric" min="0" max="600"></label><label>Phút mỗi ngày, cuối tuần<input id="k-we" type="number" inputmode="numeric" min="0" max="600"></label></div><div class="row" style="margin-top:12px"><button id="kadd">Thêm con</button><button id="kdel">Xoá hồ sơ này</button></div></section>
+<section style="padding-bottom:60px"><h2>Khoá máy thật bằng iPhone</h2><p>Ứng dụng này bấm giờ và ghi nhật ký. Apple không cho trang web khoá ứng dụng khác, nên việc chặn máy dùng hai tính năng có sẵn dưới đây.</p>
+<details open><summary>Cho con mượn máy của bạn: Truy cập được hướng dẫn (Guided Access)</summary><ol><li>Vào Cài đặt, Trợ năng (Accessibility), kéo xuống gần cuối, chọn Truy cập được hướng dẫn (Guided Access) rồi bật lên.</li><li>Vào Cài đặt mật mã (Passcode Settings) ngay trong mục đó, đặt mật mã riêng mà con không biết và bật Face ID.</li><li>Mở ứng dụng cho con xem, bấm nhanh nút sườn bên phải ba lần.</li><li>Bấm Tuỳ chọn (Options) ở góc dưới, bật Giới hạn thời gian (Time Limit), đặt số phút, rồi bấm Bắt đầu (Start).</li><li>Con không thoát được sang Zalo hay ứng dụng khác. Muốn kết thúc, bấm nút sườn hai lần để dùng Face ID, hoặc ba lần để nhập mật mã.</li></ol></details>
+<details><summary>Con có iPhone hoặc iPad riêng: Thời gian sử dụng (Screen Time)</summary><ol><li>Trên máy bạn, vào Cài đặt, Gia đình (Family), thêm tài khoản của con.</li><li>Vào Cài đặt, Thời gian sử dụng (Screen Time), kéo xuống và chọn tên con.</li><li>Đặt giờ nghỉ (Downtime), ví dụ từ tối đến sáng.</li><li>Vào Giới hạn ứng dụng (App Limits), bấm Thêm giới hạn, chọn nhóm trò chơi, mạng xã hội, giải trí.</li><li>Đặt mật mã Thời gian sử dụng (Screen Time Passcode), khác với mật mã mở máy.</li></ol></details><p class="sm">Các bước viết cho iOS 18 trên iPhone 11. Tên tiếng Việt trên máy có thể khác vài chữ, hãy dò theo tên tiếng Anh trong ngoặc.</p></section></main>
+<div id="end" role="alertdialog" aria-labelledby="eh" hidden><div class="big" id="eh">Hết giờ rồi!</div><div>Mặt trời đi ngủ, mắt mình cũng nghỉ thôi.</div><button id="eok">Con trả máy rồi</button></div>
+<script src="store.js"></script>
+<script>{
+const $=i=>document.getElementById(i),B=[["Đọc sách",10],["Làm xong bài tập",10],["Giúp việc nhà",10],["Chơi thể thao",15]],DN=["CN","T2","T3","T4","T5","T6","T7"];
+let kid="k1",ac=null,seen=null,wl=null,delT=0;try{kid=localStorage.getItem("gio-con-kid")||"k1"}catch(e){}
+const td=()=>ymd(new Date()),kids=()=>{const a=[...Store.items].filter(([i])=>/^k[^-]*$/.test(i)).map(([id,k])=>({id,...k})).sort((a,b)=>(a.at||0)-(b.at||0));return a.length?a:[{id:"k1",name:"Con",wk:30,we:60}]};
+const K=()=>kids().find(k=>k.id==kid)||kids()[0],day=(d,k=K().id)=>Store.items.get("d-"+k+"-"+d)||{s:{},b:{}},R=()=>Store.items.get("r-"+K().id);
+const sum=o=>Object.values(o||{}).reduce((a,x)=>a+(typeof x=="number"?x:x.m),0),lim=(d,k=K())=>([0,6].includes(parseD(d).getDay())?k.we:k.wk)+sum(day(d,k.id).b);
+const el=r=>Math.min(r.plan*60000,r.acc+(r.seg?Date.now()-r.seg:0));
+const say=m=>$("msg").textContent=m;
+async function put(i,d){const ok=await Store.write(i,d);if(!ok)say("Chưa lưu được. Kiểm tra mạng rồi thử lại.");return ok}
+const mm=n=>Math.round(n*10)/10;
+function draw(){const ks=kids(),k=K();kid=k.id;$("kid").innerHTML=ks.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");$("kid").value=kid;$("kid").hidden=ks.length<2;
+for(const f of["name","wk","we"])if(document.activeElement!=$("k-"+f))$("k-"+f).value=k[f];$("kdel").hidden=ks.length<2;
+const t=td(),D=day(t),left=Math.max(0,lim(t)-sum(D.s)),r=R();
+$("idle").hidden=!!r;$("run").hidden=!r;
+const o=[...new Set([10,15,20,30,45].filter(n=>n<left).concat(left>=1?[Math.floor(left)]:[]))];
+$("idle").innerHTML=o.length?o.map(n=>`<button class="go" data-n="${n}">${n} phút</button>`).join(""):`<button disabled>Hôm nay đã dùng hết giờ</button>`;
+$("bon").innerHTML=B.map((b,i)=>`<button data-b="${i}">${b[0]} +${b[1]}</button>`).join("");
+const L=Object.entries(D.s||{}).map(([a,m])=>[a,"Xem máy "+mm(m)+" phút","s"]).concat(Object.entries(D.b||{}).map(([a,x])=>[a,x.n+", thưởng "+x.m+" phút","b"])).sort((a,b)=>b[0]-a[0]);
+$("log").innerHTML=L.map(([a,n,c])=>`<div class="lg"><span>${new Date(+a).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}. ${esc(n)}</span><button data-c="${c}" data-x="${esc(a)}">Xoá</button></div>`).join("")||"<p>Chưa có lượt nào. Chọn số phút ở trên để bắt đầu.</p>";
+const ds=[6,5,4,3,2,1,0].map(i=>addD(t,-i)),us=ds.map(d=>sum(day(d).s)),mx=Math.max(30,...us),wd=us.filter(x=>x>0);
+$("avg").textContent=wd.length?`Trung bình ${Math.round(wd.reduce((a,b)=>a+b)/wd.length)} phút mỗi ngày có dùng máy. Cột đỏ là ngày vượt hạn mức.`:"Biểu đồ sẽ có cột sau lượt xem đầu tiên.";
+$("ch").innerHTML=ds.map((d,i)=>`<div><b>${Math.round(us[i])}</b><i class="${us[i]>lim(d)+.5?"o":""}" style="height:${us[i]/mx*72}%"></i>${i==6?"Nay":DN[parseD(d).getDay()]}</div>`).join("");tick()}
+function tick(){const r=R(),t=td();let s,f;if(r){const e=el(r);s=Math.ceil((r.plan*60000-e)/1000);f=e/(r.plan*60000);if(s<=0)return fin(true);$("cap").textContent=r.seg?(s<=300?"Sắp hết giờ, con chuẩn bị nhé":"còn lại trong lượt này"):"đang tạm dừng";$("pause").textContent=r.seg?"Tạm dừng":"Tiếp tục"}
+else{const l=lim(t),u=sum(day(t).s);s=Math.max(0,Math.round((l-u)*60));f=l?Math.min(1,u/l):1;$("cap").textContent=Store.ok?`còn lại hôm nay, trên tổng ${l} phút`:"Đang tải…"}
+$("clock").textContent=Store.ok?String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"):"--:--";$("sun").style.top=12+f*62+"%";$("dusk").style.opacity=f*f}
+function beep(){if(!ac)return;try{[0,.35,.7,1.4,1.75,2.1].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[523,659,784][i%3];g.gain.setValueAtTime(.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.32);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.33)})}catch(e){}}
+async function wake(on){try{if(on)wl=await navigator.wakeLock.request("screen");else if(wl){wl.release();wl=null}}catch(e){}}
+let fi=false;async function fin(over){const r=R();if(!r||fi||!Store.ok)return;fi=true;const m=mm(el(r)/60000),d=ymd(new Date(r.at)),D=day(d),id=K().id;
+if(over&&seen!=r.at){seen=r.at;$("end").hidden=false;$("eok").focus();beep()}wake(false);
+const a=await put("d-"+id+"-"+d,{s:{...D.s,[r.at]:m},b:D.b||{}});if(a)await put("r-"+id,null);fi=false;draw()}
+$("idle").onclick=e=>{const n=+e.target.dataset.n;if(!n||!Store.ok)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch(x){}wake(true);const t=Date.now();put("r-"+K().id,{at:t,seg:t,acc:0,plan:n})};
+$("pause").onclick=()=>{const r=R();if(r)put("r-"+K().id,r.seg?{...r,acc:el(r),seg:0}:{...r,seg:Date.now()})};
+$("more").onclick=()=>{const r=R();if(r)put("r-"+K().id,{...r,plan:r.plan+5})};$("stop").onclick=()=>fin(false);$("eok").onclick=()=>$("end").hidden=true;
+$("bon").onclick=e=>{const b=B[e.target.dataset.b];if(!b||!Store.ok)return;const D=day(td());put("d-"+K().id+"-"+td(),{s:D.s||{},b:{...D.b,[Date.now()]:{n:b[0],m:b[1]}}});say(`Đã cộng ${b[1]} phút. Xoá ở mục Hôm nay nếu bấm nhầm.`)};
+$("log").onclick=e=>{const{c,x}=e.target.dataset;if(!c)return;const D=day(td()),o={s:{...D.s},b:{...D.b}};delete o[c][x];put("d-"+K().id+"-"+td(),o)};
+$("kid").onchange=e=>{kid=e.target.value;try{localStorage.setItem("gio-con-kid",kid)}catch(x){}draw()};
+for(const f of["name","wk","we"])$("k-"+f).onchange=e=>{if(!Store.ok)return;const k=K(),v=f=="name"?e.target.value.trim()||"Con":Math.min(600,Math.max(0,Math.round(+e.target.value)||0));put(k.id,{name:k.name,wk:k.wk,we:k.we,at:k.at||1,[f]:v})};
+$("kadd").onclick=async()=>{if(!Store.ok)return;const k=K();if(!Store.items.has(k.id))await put(k.id,{name:k.name,wk:k.wk,we:k.we,at:1});kid="k"+Date.now().toString(36);await put(kid,{name:"Con "+(kids().length+1),wk:30,we:60,at:Date.now()});draw();$("k-name").focus();$("k-name").select()};
+$("kdel").onclick=()=>{if(Date.now()-delT>4000){delT=Date.now();$("kdel").textContent="Bấm lần nữa để xoá";setTimeout(()=>$("kdel").textContent="Xoá hồ sơ này",4000);return}const id=K().id;delT=0;[...Store.items.keys()].filter(i=>i==id||i=="r-"+id||i.startsWith("d-"+id+"-")).forEach(i=>put(i,null))};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();if(R()&&R().seg)wake(true)}});
+draw();setInterval(tick,500);
+Store.init("gio-con",draw,m=>{say({cloud:"",local:"",slow:"Chưa kết nối được, vẫn đang thử lại…",error:"Mất kết nối. Đóng rồi mở lại ứng dụng."}[m]);draw()});
+}</script></body></html>
